@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  backend:
+    name: Backend Typecheck, Tests & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+        env:
+          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/swaply?schema=public"
+          DIRECT_URL: "postgresql://postgres:postgres@localhost:5432/swaply?schema=public"
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run unit and integration tests
+        run: npm test
+        env:
+          NODE_ENV: "test"
+          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/swaply?schema=public"
+          DIRECT_URL: "postgresql://postgres:postgres@localhost:5432/swaply?schema=public"
+          JWT_ACCESS_SECRET: "ci-access-secret-key-min-16-chars"
+          JWT_REFRESH_SECRET: "ci-refresh-secret-key-min-16-chars"
+
+      - name: Build production bundle
+        run: npm run build
+
+  frontend:
+    name: Frontend Typecheck, Tests & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run Vitest suite
+        run: npm test
+
+      - name: Build production bundle
+        run: npm run build
+        env:
+          VITE_API_URL: "https://api.example.com/api/v1"
+          VITE_SOCKET_URL: "https://api.example.com"

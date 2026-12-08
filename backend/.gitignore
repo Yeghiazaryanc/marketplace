@@ -1,8 +1,18 @@
+# Dependencies & build output
 node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Environment & secrets
 .env
+.env.*
+!.env.example
+
+# Logs & runtime files
+*.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 .DS_Store
-uploads/avatars/*
-!uploads/avatars/.gitkeep
-uploads/listings/*
-!uploads/listings/.gitkeep

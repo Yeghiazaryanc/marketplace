@@ -38,7 +38,7 @@ as read. Failed or unconfirmed sends preserve the draft and never resend automat
 Reconnects reload history to recover messages missed while offline.
 
 Run the backend with its existing messages migration applied and `CLIENT_URL`
-matching the frontend origin. Socket support uses the same backend port (5000).
+matching the frontend origin. Socket support uses the same backend port (4001).
 Run `npm run test:messages` for the messaging API/cache tests.
 
 # React + TypeScript + Vite
