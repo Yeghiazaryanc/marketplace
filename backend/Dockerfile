@@ -20,12 +20,12 @@ ENV PORT=4001
 RUN addgroup -S swaply && adduser -S swaply -G swaply
 
 COPY package*.json ./
+COPY prisma ./prisma
 RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
 COPY --from=builder /app/dist ./dist
-COPY prisma ./prisma
 
 USER swaply
 EXPOSE 4001
